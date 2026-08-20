@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>HAMLEYS Standards Match</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#E4002B; --redDark:#B00021; --navy:#1B1B3A; --cream:#FFF6EC;
+  --ivory:#FFFFFF; --ivory2:#F2E9DE; --edge:#D8C7B4;
+  --good:#2E9E4A; --amber:#E8871E; --ink:#2A2A44;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  background:radial-gradient(130% 90% at 50% -10%,#FFFDF8 0%,var(--cream) 55%,#FBE7D5 100%);
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);display:flex;flex-direction:column;align-items:center;
+  overflow:hidden;overscroll-behavior:none;touch-action:manipulation;
+  user-select:none;-webkit-user-select:none}
+
+#app{width:100%;max-width:560px;height:100dvh;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:9px;position:relative;z-index:2}
+
+/* ---------- header ---------- */
+#head{display:flex;align-items:center;gap:10px;flex:none}
+#letter{
+  width:46px;height:46px;flex:none;border-radius:13px;
+  background:linear-gradient(160deg,var(--red),var(--redDark));
+  color:#fff;font-family:"Fredoka",sans-serif;font-weight:700;font-size:26px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 0 #8A0019,0 7px 14px rgba(228,0,43,.3)}
+#headText{min-width:0;flex:1}
+#sectionName{font-family:"Fredoka",sans-serif;font-weight:700;
+  font-size:clamp(15px,4.2vw,20px);line-height:1.12;color:var(--navy);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sectionMeta{font-size:11px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:#9A8B7C;margin-top:2px}
+
+#progWrap{height:10px;border-radius:999px;background:rgba(27,27,58,.1);
+  overflow:hidden;border:2px solid rgba(27,27,58,.07);flex:none}
+#progBar{height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,var(--red),#FF6B4A);transition:width .35s ease}
+
+/* ---------- board ---------- */
+#boardWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
+  overflow-y:auto}
+#board{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:center;
+  padding:12px;background:linear-gradient(165deg,#FFFFFF,#FFF3E7);
+  border-radius:20px;border:2px solid rgba(228,0,43,.1);
+  box-shadow:0 10px 0 -4px rgba(228,0,43,.09),0 18px 34px rgba(27,27,58,.14);
+  max-width:100%}
+
+.tile{
+  border:none;padding:6px 4px;cursor:pointer;position:relative;
+  border-radius:13px;
+  background:linear-gradient(165deg,var(--ivory) 0%,var(--ivory) 55%,var(--ivory2) 100%);
+  box-shadow:0 4px 0 var(--edge),0 7px 13px rgba(27,27,58,.13);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-family:"Fredoka",sans-serif;color:var(--navy);overflow:hidden;
+  transition:transform .1s,box-shadow .1s,background .2s,opacity .3s}
+.tile .em{line-height:1}
+.tile .lb{font-weight:600;line-height:1.08;text-align:center;padding:0 2px;opacity:.88;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tile:active:not(.done){transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.tile.sel{background:linear-gradient(165deg,#FFF0C9,#FFDF9B);
+  outline:3px solid var(--amber);outline-offset:-3px;transform:translateY(-3px)}
+.tile.done{background:linear-gradient(165deg,#E2F7E7,#BEEACC);box-shadow:0 4px 0 #8FCFA3;
+  cursor:default;opacity:.9}
+.tile.done::after{content:"✓";position:absolute;top:3px;right:6px;
+  font-size:12px;color:var(--good);font-weight:700}
+.tile.nope{animation:nope .42s ease}
+@keyframes nope{0%,100%{transform:none}25%{transform:translateX(-5px)}
+  50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.tile:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+/* ---------- reveal popup ---------- */
+#pop{position:fixed;inset:0;z-index:18;display:flex;align-items:center;justify-content:center;
+  padding:24px;background:rgba(27,27,58,.5);backdrop-filter:blur(4px);cursor:pointer}
+#pop[hidden]{display:none}
+#popCard{background:#fff;border-radius:22px;padding:26px 22px 18px;max-width:420px;width:100%;
+  text-align:center;box-shadow:0 22px 48px rgba(0,0,0,.32);border-top:8px solid var(--red);
+  animation:popIn .34s cubic-bezier(.16,1.3,.4,1) both;max-height:88vh;overflow-y:auto}
+@keyframes popIn{from{transform:scale(.74) translateY(16px);opacity:0}to{transform:none;opacity:1}}
+#popIcon{font-size:46px;line-height:1;display:block;margin-bottom:8px}
+#popLabel{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--red);margin-bottom:6px}
+#popTitle{font-family:"Fredoka",sans-serif;font-weight:700;font-size:20px;
+  color:var(--navy);margin-bottom:10px;line-height:1.2}
+#popText{font-size:16px;line-height:1.6;color:#39394F;font-weight:500;margin-bottom:14px}
+#popText b{color:var(--navy)}
+#popHint{font-size:12px;color:#A79A8C;font-weight:600}
+
+/* ---------- standard card below ---------- */
+#stdCard{flex:none;background:#fff;border-radius:16px;padding:12px 14px;
+  box-shadow:0 5px 16px rgba(27,27,58,.1);border-left:6px solid var(--red);
+  display:flex;flex-direction:column;gap:3px;max-height:23vh;overflow-y:auto}
+#stdCard.pop{animation:cardIn .3s cubic-bezier(.2,1.2,.5,1) both}
+@keyframes cardIn{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+#stdLabel{font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#A79A8C}
+#stdText{font-size:14px;line-height:1.5;color:#39394F;font-weight:500}
+#stdText b{color:var(--navy)}
+
+#controls{display:flex;gap:7px;flex:none}
+.ctl{flex:1;border:none;cursor:pointer;border-radius:13px;padding:12px 8px;
+  font-family:"Fredoka",sans-serif;font-weight:600;font-size:14px;
+  background:#fff;color:var(--navy);box-shadow:0 4px 0 var(--edge);
+  transition:transform .07s,box-shadow .07s}
+.ctl:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.ctl:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.ctl.on{background:var(--amber);color:#fff;box-shadow:0 4px 0 #A85D0C}
+
+/* ---------- overlay ---------- */
+#overlay{position:fixed;inset:0;z-index:20;background:rgba(27,27,58,.62);
+  backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;
+  padding:20px;overflow-y:auto}
+#overlay[hidden]{display:none}
+.card{background:#fff;border-radius:24px;padding:28px 22px 22px;max-width:440px;width:100%;
+  text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3);margin:auto;
+  animation:pop2 .28s cubic-bezier(.2,1.3,.5,1) both}
+@keyframes pop2{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.card .emoji{font-size:52px;line-height:1;display:block;margin-bottom:8px}
+.card h1{font-family:"Fredoka",sans-serif;font-size:25px;margin:0 0 8px;color:var(--navy);font-weight:700}
+.card p{margin:0 0 16px;font-size:14.5px;line-height:1.55;color:#55556E}
+.card p b{color:var(--navy)}
+.bigLetter{width:74px;height:74px;margin:0 auto 12px;border-radius:20px;
+  background:linear-gradient(160deg,var(--red),var(--redDark));color:#fff;
+  font-family:"Fredoka",sans-serif;font-weight:700;font-size:42px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 0 #8A0019,0 10px 20px rgba(228,0,43,.3)}
+.btn{display:block;width:100%;border:none;cursor:pointer;font-family:"Fredoka",sans-serif;
+  font-weight:600;font-size:17px;color:#fff;background:var(--red);
+  padding:14px 26px;border-radius:14px;box-shadow:0 5px 0 var(--redDark);
+  transition:transform .07s,box-shadow .07s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--redDark)}
+.btn.ghost{background:#fff;color:var(--navy);box-shadow:0 0 0 2px rgba(27,27,58,.16) inset;margin-top:9px}
+.rules{text-align:left;background:#FFF6EC;border-radius:14px;padding:14px 16px;
+  margin:0 0 16px;font-size:13.5px;line-height:1.7;color:#4B4B63}
+.rules b{color:var(--navy)}
+.recap{text-align:left;background:#FFF6EC;border-radius:14px;padding:13px 15px;
+  margin:0 0 16px;max-height:250px;overflow-y:auto}
+.recap li{font-size:13px;line-height:1.55;color:#4B4B63;margin-bottom:10px}
+.recap li:last-child{margin-bottom:0}
+.recap li b{color:var(--navy)}
+
+/* ---------- section menu ---------- */
+.secList{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
+.secBtn{display:flex;align-items:center;gap:11px;width:100%;border:none;cursor:pointer;
+  background:#FFF6EC;border-radius:13px;padding:11px 13px;text-align:left;
+  transition:background .15s}
+.secBtn:hover{background:#FFEEDD}
+.secBtn .sq{width:34px;height:34px;flex:none;border-radius:9px;
+  background:linear-gradient(160deg,var(--red),var(--redDark));color:#fff;
+  font-family:"Fredoka",sans-serif;font-weight:700;font-size:18px;
+  display:flex;align-items:center;justify-content:center}
+.secBtn.doneSec .sq{background:linear-gradient(160deg,var(--good),#1F7A36)}
+.secBtn .nm{font-family:"Fredoka",sans-serif;font-weight:600;font-size:14px;
+  color:var(--navy);line-height:1.15}
+.secBtn .st{font-size:11px;color:#9A8B7C;font-weight:600;margin-top:2px}
+
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));
+  transform:translateX(-50%) translateY(14px);z-index:15;
+  font-family:"Fredoka",sans-serif;font-weight:700;font-size:15px;padding:11px 19px;
+  border-radius:14px;color:#fff;background:var(--navy);
+  box-shadow:0 10px 26px rgba(0,0,0,.3);opacity:0;pointer-events:none;
+  transition:opacity .18s,transform .28s cubic-bezier(.2,1.4,.5,1);white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.good{background:var(--good)}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+@media (max-height:700px){#stdCard{padding:10px 12px;max-height:20vh}#stdText{font-size:13px}
+  .card{padding:22px 18px}.card .emoji{font-size:42px}}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div id="head">
+    <div id="letter">H</div>
+    <div id="headText">
+      <div id="sectionName">Hamleys First Impression</div>
+      <div id="sectionMeta">Section 1 of 7 · 0 of 6 matched</div>
+    </div>
+  </div>
+
+  <div id="progWrap"><div id="progBar"></div></div>
+
+  <div id="boardWrap"><div id="board"></div></div>
+
+  <div id="stdCard">
+    <div id="stdLabel">Ready</div>
+    <div id="stdText">Find the two matching tiles. Each pair you match reveals the Hamleys standard for that behaviour.</div>
+  </div>
+
+  <div id="controls">
+    <button class="ctl" id="menuBtn">📚 Sections</button>
+    <button class="ctl" id="recapBtn">📋 Standards</button>
+    <button class="ctl" id="sndBtn" style="flex:0 0 56px" aria-label="Toggle sound">🔊</button>
+  </div>
+</div>
+
+<div id="pop" hidden>
+  <div id="popCard">
+    <span id="popIcon">🧸</span>
+    <div id="popLabel"></div>
+    <div id="popTitle"></div>
+    <div id="popText"></div>
+    <div id="popHint">Tap anywhere to continue</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="overlay"><div class="card" id="card"></div></div>
+
+<script>
+/* ============================================================
+   1. CONFIG
+   ============================================================ */
+const CONFIG = {
+  title    : "HAMLEYS Standards Match",
+  soundKey : "hamleys_match_sound"
+};
+
+/* ============================================================
+   2. CONTENT — the seven HAMLEYS sections.
+   Each entry is a tile face AND the standard revealed when its pair
+   is matched. Standards are written as EXPECTATIONS for staff, in the
+   second person — not as audit questions.
+
+   Source: Hamleys Retail Mystery Visit 2026-2027 audit.
+   Every standard carries the audit question number it comes from.
+   A few are marked "derived" — see HANDOFF before using those live.
+   ============================================================ */
+const SECTIONS = [
+  {
+    letter:"H", name:"Hamleys First Impression",
+    intro:"Everything the customer takes in before anyone has spoken to them — the shopfront, the floor, the displays, and how the team looks and behaves.",
+    items:[
+      {em:"🧼", label:"Clean exterior", title:"The shopfront is spotless", q:"Q12",
+       text:"Keep the store exterior clean and free from rubbish — before opening and throughout the day. It is the very first thing a customer sees, and they judge the whole store by it."},
+      {em:"🎪", label:"Something happening", title:"Never a still entrance", q:"Q13",
+       text:"There must always be activity at the entrance inviting customers in — a staff demonstration, or animated toys switched on and working. A silent, static doorway gives a customer no reason to walk in."},
+      {em:"💡", label:"Comfortable store", title:"Light, sound and temperature", q:"Q14, Q15, Q15a",
+       text:"The interior should feel <b>excellent</b>, not just acceptable. Lighting appropriate, temperature comfortable, and music at a volume customers can comfortably talk over."},
+      {em:"🧭", label:"Easy to navigate", title:"They should never have to ask where things are", q:"Q16",
+       text:"Product signage and headers clear and helpful. Floors and aisles completely free from obstructions, boxes and trolleys — a customer should be able to find their way without asking."},
+      {em:"🎁", label:"Displays that sell", title:"Neat, clean, attractive", q:"Q17",
+       text:"Products neatly arranged and displayed attractively. Products, their packaging and the display fixtures all visibly clean. A dusty box tells the customer the toy has been sitting there."},
+      {em:"👔", label:"How the team looks", title:"Smart, badged and busy", q:"Q18-Q22",
+       text:"Every associate smart, presentable and well-groomed, in a Hamleys polo shirt or costume with name badge or ID lanyard. Cheerful, never mechanical. Always serving, demonstrating or busy with store work — and <b>never</b> visibly on a mobile phone."}
+    ]
+  },
+  {
+    letter:"A", name:"Approaching Right",
+    intro:"The first contact. How quickly you reach the customer, and what you bring with you when you do.",
+    items:[
+      {em:"⏱️", label:"Within 3 minutes", title:"The three-minute rule", q:"Q23",
+       text:"Greet or acknowledge every customer within <b>3 minutes</b> of them entering the store. If you are already with another customer, still catch their eye and acknowledge them — being busy is never a reason to leave someone unseen."},
+      {em:"😊", label:"Warm greeting", title:"How to say hi", q:"Q23, Q23.1",
+       text:"Always say hi by <b>making eye contact, wearing a big smile</b>, and sounding genuinely glad they came in. A flat \"can I help you\" is not a greeting."},
+      {em:"🧸", label:"Toy in hand", title:"Never approach empty-handed", q:"Q26",
+       text:"Approach with <b>a toy in your hand</b>. It turns a greeting into a demonstration, gives the child something to look at, and gives you a reason to be standing there."},
+      {em:"🏷️", label:"Name sticker", title:"Give the child their name", q:"Q24",
+       text:"Give the child a cool-looking sticker with their name <b>hand-written</b> on it, placed on the front, arm or back. Hand-written, not printed — that is what makes it theirs."},
+      {em:"🗣️", label:"Use the name", title:"Talk to the child, not just the adult", q:"Q24.1",
+       text:"Once the sticker is on, <b>use the child's name</b> to interact and engage with them directly. The child chooses the toy; the adult only pays for it."},
+      {em:"🙋", label:"Offer before asked", title:"Spontaneous help", q:"Q25",
+       text:"Approach and offer help or information before the customer has to come looking for you. If you are with another customer, acknowledge and come back — never ignore."}
+    ]
+  },
+  {
+    letter:"M", name:"Meeting Thy Needs",
+    intro:"The conversation that turns a browser into a buyer. What you ask, what you offer, and how you come across.",
+    items:[
+      {em:"❓", label:"Ask three things", title:"Who, how old, what do they like", q:"Q27",
+       text:"Ask <b>who they are buying for</b>, <b>what the child's age is</b>, and <b>what their interests are</b>. You cannot recommend anything worth buying until you know all three."},
+      {em:"🎯", label:"Offer three or more", title:"Never show just one option", q:"Q28",
+       text:"Offer <b>at least three items</b> based on what the customer told you. One suggestion is a guess; three is a recommendation the customer can choose from."},
+      {em:"✅", label:"Match the need", title:"Exactly what they asked for", q:"Q29",
+       text:"What you show must match exactly what the customer described — not simply what happens to be nearby on the shelf. \"Somewhat matched\" is a lost sale in slow motion."},
+      {em:"📚", label:"Know the product", title:"Answer like an expert", q:"Q30",
+       text:"Know your products well enough to answer as an expert, not just adequately. If you genuinely don't know, say you will find out and go and find out — never guess."},
+      {em:"➕", label:"Add to the basket", title:"Promote and link", q:"Q31, Q32",
+       text:"Promote other items the customer might be interested in, and offer one <b>additional lower-value item</b> that links to their main purchase."},
+      {em:"🤩", label:"Show you care", title:"Eager, not merely present", q:"Q33, Q34, Q35",
+       text:"Good body language and eye contact throughout. Engage both the adult and the child in conversation. Above all, <b>look eager to help</b> — a customer can tell instantly when you are not."}
+    ]
+  },
+  {
+    letter:"L", name:"Lost in Demos",
+    intro:"What makes Hamleys different from every other toy shop — the store has to be alive.",
+    items:[
+      {em:"🎭", label:"Live demos running", title:"Someone is always demonstrating", q:"Q37",
+       text:"There must be <b>live demonstrations happening on the floor</b> — an associate actively demonstrating a toy to customers. A Hamleys with no demo running is just a shelf of boxes."},
+      {em:"📢", label:"Loud and audible", title:"Be heard across the floor", q:"Q38",
+       text:"The demonstrator must be loud and audible, actively inviting customers over to come and enjoy the demonstration. A quiet demo reaches nobody."},
+      {em:"✨", label:"Clear and convincing", title:"Show what it does", q:"Q39",
+       text:"Be clear and convincing about the product. Demonstrate <b>what the toy does</b>, not merely what it is — the play is the pitch."},
+      {em:"🔋", label:"Animated toys on", title:"Switched on and working", q:"Q40",
+       text:"Battery-operated bath toys, movers and shakers, board games — all switched on and working. A dead toy on a shelf sells nothing and looks broken."},
+      {em:"🏎️", label:"Racetrack ready", title:"Two cars, always working", q:"Q41",
+       text:"Keep <b>two working battery-operated cars</b> available for demonstration at the Remote Control Ring or Racetrack at all times."}
+    ]
+  },
+  {
+    letter:"E", name:"Engaging Till Experience",
+    intro:"The last few minutes, and the ones customers remember most clearly.",
+    items:[
+      {em:"⏳", label:"Keep it moving", title:"Two minutes to be served", q:"Q43, Q44, Q45",
+       text:"Open enough tills that nobody waits. <b>Two minutes</b> from joining the queue to being served is the benchmark — and a customer who has enjoyed the whole visit can still leave annoyed at the till."},
+      {em:"👋", label:"Welcome at the till", title:"Greet again at the counter", q:"Q47",
+       text:"Give a warm welcome at the cash till, even if the customer has already been served on the floor. The greeting starts the transaction — it doesn't come after the bill."},
+      {em:"🎀", label:"Offer gift wrapping", title:"Offer it, don't wait to be asked", q:"Q48",
+       text:"Offer gift wrapping <b>proactively</b> to every customer. Most toys bought at Hamleys are a gift for someone."},
+      {em:"💬", label:"Talk about the toy", title:"Make the purchase personal", q:"Q49",
+       text:"Make a positive comment about what they have bought, or engage them in conversation during the transaction. Silent scanning turns a joyful purchase into an errand."},
+      {em:"🔋", label:"Offer batteries", title:"Never let them find out at home", q:"Q50",
+       text:"If the product needs batteries, offer them at the till. A child unwrapping a toy that cannot be switched on is a Hamleys failure, not a customer oversight."},
+      {em:"💳", label:"Loyalty and offers", title:"Card, and the 1200 offer", q:"Q51, Q52",
+       text:"Offer the <b>Hamleys Membership / Loyalty Card</b> to every customer who isn't already a member. If a member's bill is <b>INR 1200 or more</b>, offer the discounted promotional toys they qualify for."}
+    ]
+  },
+  {
+    letter:"Y", name:"You Come First",
+    intro:"Customers who reach us by phone or at the service desk — often before they ever reach the shop floor.",
+    items:[
+      {em:"📞", label:"Answer the call", title:"Every call gets answered", q:"Q58",
+       text:"Every call is answered. A ringing phone is a customer who cannot reach us — and they will not call twice."},
+      {em:"🙂", label:"Pleasant on the phone", title:"They can hear your face", q:"Q59",
+       text:"Be as warm on the phone as you would be face to face. Aim for <b>excellent</b>, not merely pleasant — your tone is the entire impression they get of the store."},
+      {em:"✔️", label:"Answer it fully", title:"Satisfied, not just responded to", q:"Q60",
+       text:"Answer the customer's query <b>to their satisfaction</b> before the call ends. A half answer means they call back, or they go elsewhere."},
+      {em:"🙏", label:"Thank them", title:"Close every call properly", q:"Q61",
+       text:"Thank the customer at the end of every single call. It costs a second and it is the last thing they hear."},
+      {em:"🤝", label:"Own the query", title:"Answer it or know who can", q:"Q63, Q65",
+       text:"Greet the customer at the service desk with a pleasant interaction, and answer their query yourself. If you genuinely cannot, <b>know exactly who to pass it to</b> — never leave the customer to work it out."},
+      {em:"🎁", label:"Wrap it beautifully", title:"Gift wrapping is the product too", q:"Q64",
+       text:"Gift wrapping must be done <b>attractively</b>, every time. It is the last thing the customer sees before they hand the gift over — and the first thing the recipient sees."}
+    ]
+  },
+  {
+    letter:"S", name:"Seeing Them Off",
+    intro:"The exit. The shortest section in the audit, and the one most often forgotten on the floor.",
+    items:[
+      {em:"🙏", label:"Thank at the exit", title:"Nobody leaves unthanked", q:"Q68",
+       text:"Every customer is thanked for their visit <b>at the exit</b>, by an associate or by the security staff. This is the last moment of the visit and it is scored — an unthanked exit costs the store points every single time."},
+      {em:"👋", label:"Friendly farewell", title:"End the transaction warmly", q:"Q53",
+       text:"Give a friendly farewell at the end of the transaction — not just a receipt handed over in silence."},
+      {em:"🔁", label:"Invite them back", title:"Give them a reason to return", q:"Q74 (derived)",
+       text:"Send them off with a reason to come back — a demo happening next week, a new range arriving. The audit asks whether the customer would <b>most definitely</b> return; a warm exit is what turns \"may return\" into \"definitely\"."},
+      {em:"⭐", label:"Worth recommending", title:"The visit they'll talk about", q:"Q75 (derived)",
+       text:"The goal of every visit is a customer who would <b>most definitely recommend</b> this store. Everything from the greeting to the goodbye adds up to that one answer."}
+    ]
+  }
+];
+
+/* ============================================================
+   3. AUDIO — synthesised with the Web Audio API. No audio files, so
+   the page stays self-contained and works offline. Mobile browsers
+   block audio until a user gesture, so the context builds on tap.
+   ============================================================ */
+const AUDIO={ctx:null,master:null,musicGain:null,sfxGain:null,on:true,playing:false,step:0,timer:null,nextTime:0};
+function armAudio(){
+  if(AUDIO.ctx){ if(AUDIO.ctx.state==="suspended") AUDIO.ctx.resume(); return; }
+  const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+  AUDIO.ctx=new AC();
+  AUDIO.master=AUDIO.ctx.createGain(); AUDIO.musicGain=AUDIO.ctx.createGain(); AUDIO.sfxGain=AUDIO.ctx.createGain();
+  AUDIO.master.gain.value=AUDIO.on?1:0;
+  AUDIO.musicGain.gain.value=0.10;   // quieter than the other games: a
+  AUDIO.sfxGain.gain.value=0.5;      // trainer is talking over this one
+  AUDIO.musicGain.connect(AUDIO.master); AUDIO.sfxGain.connect(AUDIO.master);
+  AUDIO.master.connect(AUDIO.ctx.destination);
+  startMusic();
+}
+function tone(freq,at,dur,type,gain,bus){
+  if(!AUDIO.ctx) return;
+  const o=AUDIO.ctx.createOscillator(),g=AUDIO.ctx.createGain();
+  o.type=type||"sine"; o.frequency.setValueAtTime(freq,at);
+  g.gain.setValueAtTime(0.0001,at);
+  g.gain.exponentialRampToValueAtTime(gain,at+0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001,at+dur);
+  o.connect(g); g.connect(bus||AUDIO.sfxGain); o.start(at); o.stop(at+dur+0.03);
+}
+const SFX={
+  pick(){ if(!AUDIO.ctx)return; const t=AUDIO.ctx.currentTime; tone(640,t,0.07,"square",0.09); },
+  match(n){ if(!AUDIO.ctx)return; const t=AUDIO.ctx.currentTime;
+    const b=523.25*Math.pow(2,(n||0)/26);
+    tone(b,t,0.18,"triangle",0.22); tone(b*1.25,t+0.06,0.16,"sine",0.13); tone(b*1.5,t+0.12,0.2,"sine",0.09); },
+  wrong(){ if(!AUDIO.ctx)return; const t=AUDIO.ctx.currentTime;
+    tone(260,t,0.13,"triangle",0.12); tone(210,t+0.06,0.14,"sine",0.09); },
+  section(){ if(!AUDIO.ctx)return; const t=AUDIO.ctx.currentTime;
+    [523.25,659.25,783.99].forEach((f,i)=>tone(f,t+i*0.1,0.4,"triangle",0.22)); },
+  finish(){ if(!AUDIO.ctx)return; const t=AUDIO.ctx.currentTime;
+    [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>tone(f,t+i*0.11,0.55,"triangle",0.25)); }
+};
+const CHORDS=[[261.63,329.63,392.00,493.88],[220.00,261.63,329.63,392.00],
+              [174.61,220.00,261.63,329.63],[196.00,246.94,293.66,392.00]];
+const STEP=0.52;
+function scheduleMusic(){
+  if(!AUDIO.ctx||!AUDIO.playing) return;
+  const now=AUDIO.ctx.currentTime;
+  while(AUDIO.nextTime<now+0.7){
+    const ch=CHORDS[Math.floor(AUDIO.step/4)%CHORDS.length], beat=AUDIO.step%4;
+    tone(ch[beat]*2,AUDIO.nextTime,0.9,"sine",0.13,AUDIO.musicGain);
+    if(beat===0) tone(ch[0]/2,AUDIO.nextTime,1.7,"triangle",0.18,AUDIO.musicGain);
+    AUDIO.nextTime+=STEP; AUDIO.step++;
+  }
+}
+function startMusic(){
+  if(!AUDIO.ctx||AUDIO.playing) return;
+  AUDIO.playing=true; AUDIO.nextTime=AUDIO.ctx.currentTime+0.1;
+  AUDIO.timer=setInterval(scheduleMusic,180); scheduleMusic();
+}
+function setSound(on){
+  AUDIO.on=on;
+  if(AUDIO.master) AUDIO.master.gain.value=on?1:0;
+  const b=document.getElementById("sndBtn");
+  b.textContent=on?"🔊":"🔇"; b.classList.toggle("on",!on);
+  try{ localStorage.setItem(CONFIG.soundKey,on?"1":"0"); }catch(e){}
+}
+
+/* ============================================================
+   4. STATE
+   ============================================================ */
+let secIndex=0, tiles=[], first=null, busy=false;
+let matchedHere=0, collected=[], doneSections=[];
+
+const boardEl=document.getElementById("board");
+const stdLbl=document.getElementById("stdLabel");
+const stdTxt=document.getElementById("stdText");
+const stdCd=document.getElementById("stdCard");
+const popEl=document.getElementById("pop");
+let pendingEnd=null, popTimer=null;
+
+const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+/* ============================================================
+   5. RENDER
+   ============================================================ */
+function buildSection(i){
+  secIndex=i;
+  const S=SECTIONS[i];
+  const deck=shuffle(S.items.concat(S.items).map((t,k)=>({...t})));
+  tiles=deck.map((t,k)=>({...t, idx:k, done:false, el:null}));
+  matchedHere=0; first=null; busy=false;
+
+  // tile size: fit the widest sensible grid without shrinking past a
+  // comfortable tap target. All tiles are visible, so they must be readable.
+  const wrapW=Math.min(document.getElementById("boardWrap").clientWidth||360,540)-24;
+  const wrapH=(document.getElementById("boardWrap").clientHeight||400)-24;
+  const n=tiles.length;
+  const cols=n<=8?4:4;
+  const rows=Math.ceil(n/cols);
+  let w=Math.floor((wrapW-(cols-1)*8)/cols);
+  const maxByH=Math.floor((wrapH-(rows-1)*8)/rows/1.18);
+  w=Math.max(58,Math.min(w,maxByH,124));
+  const h=Math.round(w*1.18);
+
+  boardEl.innerHTML="";
+  boardEl.style.maxWidth=(cols*w+(cols-1)*8+24)+"px";
+  tiles.forEach(t=>{
+    const b=document.createElement("button");
+    b.className="tile"; b.dataset.i=t.idx;
+    b.style.width=w+"px"; b.style.height=h+"px";
+    b.innerHTML=`<span class="em" style="font-size:${Math.round(w*0.36)}px">${t.em}</span>
+                 <span class="lb" style="font-size:${Math.max(8,w*0.135)}px">${t.label}</span>`;
+    b.setAttribute("aria-label",t.label);
+    boardEl.appendChild(b);
+    t.el=b;
+  });
+
+  document.getElementById("letter").textContent=S.letter;
+  document.getElementById("sectionName").textContent=S.name;
+  updateHead();
+  stdLbl.textContent="Ready";
+  stdTxt.textContent="Find the two matching tiles. Each pair you match reveals the Hamleys standard for that behaviour.";
+}
+
+function updateHead(){
+  const S=SECTIONS[secIndex];
+  document.getElementById("sectionMeta").textContent =
+    `Section ${secIndex+1} of ${SECTIONS.length} · ${matchedHere} of ${S.items.length} matched`;
+  document.getElementById("progBar").style.width=(matchedHere/S.items.length*100)+"%";
+}
+
+function showStandard(t){
+  stdLbl.textContent=`${t.title} · ${t.q}`;
+  stdTxt.innerHTML=t.text;
+  stdCd.classList.remove("pop"); void stdCd.offsetWidth; stdCd.classList.add("pop");
+}
+function showPop(t){
+  document.getElementById("popIcon").textContent=t.em;
+  document.getElementById("popLabel").textContent=SECTIONS[secIndex].letter+" · "+SECTIONS[secIndex].name;
+  document.getElementById("popTitle").textContent=t.title;
+  document.getElementById("popText").innerHTML=t.text;
+  const c=document.getElementById("popCard");
+  c.style.animation="none"; void c.offsetWidth; c.style.animation="";
+  popEl.hidden=false;
+  clearTimeout(popTimer);
+  // long auto-dismiss: the trainer is talking over this, so it must not
+  // vanish mid-sentence. 45s is a safety net, not a pace-setter.
+  popTimer=setTimeout(closePop,45000);
+}
+function closePop(){
+  if(popEl.hidden) return;
+  clearTimeout(popTimer); popEl.hidden=true;
+  if(pendingEnd){ const fn=pendingEnd; pendingEnd=null; setTimeout(fn,260); }
+}
+popEl.addEventListener("click", closePop);
+
+let toastId=null;
+function toast(msg,good){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.toggle("good",!!good); t.classList.add("show");
+  clearTimeout(toastId); toastId=setTimeout(()=>t.classList.remove("show"),1500);
+}
+
+/* ============================================================
+   6. PLAY — no timer, no lives. A wrong pair simply does nothing.
+   ============================================================ */
+function tap(t){
+  if(busy||t.done) return;
+  if(!popEl.hidden) return;
+  armAudio();
+
+  if(first && first.idx===t.idx){ first=null; t.el.classList.remove("sel"); return; }
+
+  if(!first){ first=t; t.el.classList.add("sel"); SFX.pick(); return; }
+
+  const a=first, b=t;
+  first=null;
+  a.el.classList.remove("sel");
+
+  if(a.label===b.label){
+    a.done=true; b.done=true;
+    a.el.classList.add("done"); b.el.classList.add("done");
+    matchedHere++;
+    collected.push({...a, section:SECTIONS[secIndex].letter});
+    SFX.match(collected.length);
+    updateHead();
+    showStandard(a);
+    showPop(a);
+    if(matchedHere>=SECTIONS[secIndex].items.length){
+      if(!doneSections.includes(secIndex)) doneSections.push(secIndex);
+      pendingEnd = sectionComplete;
+    }
+    return;
+  }
+
+  // wrong pair — a nudge, nothing more. Nothing is lost and nothing ends.
+  busy=true;
+  SFX.wrong();
+  b.el.classList.add("sel");
+  [a,b].forEach(x=>x.el.classList.add("nope"));
+  setTimeout(()=>{
+    [a,b].forEach(x=>{ x.el.classList.remove("nope","sel"); });
+    busy=false;
+  },440);
+}
+
+boardEl.addEventListener("click", e=>{
+  const el=e.target.closest(".tile");
+  if(!el) return;
+  const t=tiles[+el.dataset.i];
+  if(t) tap(t);
+});
+
+document.getElementById("sndBtn").onclick=()=>{ armAudio(); setSound(!AUDIO.on); if(AUDIO.on) SFX.pick(); };
+
+document.getElementById("recapBtn").onclick=()=>{
+  if(!collected.length){ toast("No standards revealed yet"); return; }
+  showCard(`
+    <span class="emoji">📋</span>
+    <h1>Standards so far</h1>
+    <p>${collected.length} revealed across ${new Set(collected.map(c=>c.section)).size} section${new Set(collected.map(c=>c.section)).size===1?"":"s"}.</p>
+    <ul class="recap">${collected.map(c=>`<li><b>${c.section} · ${c.title}.</b> ${c.text.replace(/<\/?b>/g,"")}</li>`).join("")}</ul>
+    <button class="btn" id="close">Back to the board</button>
+  `);
+  document.getElementById("close").onclick=hideCard;
+};
+
+document.getElementById("menuBtn").onclick=()=>sectionMenu();
+
+/* ============================================================
+   7. SCREENS
+   ============================================================ */
+const overlay=document.getElementById("overlay"), card=document.getElementById("card");
+function showCard(html){ card.innerHTML=html; overlay.hidden=false; overlay.scrollTop=0; }
+function hideCard(){ overlay.hidden=true; }
+
+function welcomeScreen(){
+  showCard(`
+    <span class="emoji">🧸</span>
+    <h1>${CONFIG.title}</h1>
+    <p>The seven sections a mystery visit scores us on — one level each.</p>
+    <div class="rules">
+      • All tiles are <b>face up</b>. Nothing to memorise<br>
+      • Tap the two tiles that match. Each pair reveals the <b>Hamleys standard</b> for that behaviour<br>
+      • <b>No timer.</b> A wrong pair costs nothing — keep going<br>
+      • Finish a section and you'll be asked before moving to the next<br><br>
+      Every standard is drawn from the <b>Hamleys Retail Mystery Visit</b> audit, with its question number shown.
+    </div>
+    <button class="btn" id="go">Start with H</button>
+    <button class="btn ghost" id="pick">Choose a section</button>
+  `);
+  document.getElementById("go").onclick=()=>{ hideCard(); armAudio(); startSection(0); };
+  document.getElementById("pick").onclick=()=>{ armAudio(); sectionMenu(); };
+}
+
+function sectionIntro(i){
+  const S=SECTIONS[i];
+  showCard(`
+    <div class="bigLetter">${S.letter}</div>
+    <h1>${S.name}</h1>
+    <p>${S.intro}</p>
+    <p><b>${S.items.length} standards</b> to uncover in this section.</p>
+    <button class="btn" id="go">Start this section</button>
+  `);
+  document.getElementById("go").onclick=()=>{ hideCard(); buildSection(i); };
+}
+
+function startSection(i){ sectionIntro(i); }
+
+/* Section complete → ask before moving on. This is the trainer's
+   natural pause point: they talk, then move the room on together. */
+function sectionComplete(){
+  SFX.section();
+  const S=SECTIONS[secIndex];
+  const next=SECTIONS[secIndex+1];
+  const allDone=doneSections.length>=SECTIONS.length;
+
+  if(!next || allDone){
+    if(allDone) return finishScreen();
+  }
+
+  showCard(`
+    <span class="emoji">✅</span>
+    <h1>${S.letter} · ${S.name} complete</h1>
+    <p>All <b>${S.items.length} standards</b> uncovered. ${collected.length} of ${SECTIONS.reduce((a,s)=>a+s.items.length,0)} across the whole of HAMLEYS.</p>
+    ${next?`<p>Do you want to start the <b>${next.letter} · ${next.name}</b> section?</p>
+      <button class="btn" id="go">Start ${next.name}</button>`:""}
+    <button class="btn ghost" id="review">Review this section's standards</button>
+    <button class="btn ghost" id="menu">Choose a different section</button>
+  `);
+  const g=document.getElementById("go");
+  if(g) g.onclick=()=>{ hideCard(); startSection(secIndex+1); };
+  document.getElementById("menu").onclick=()=>sectionMenu();
+  document.getElementById("review").onclick=()=>{
+    const mine=collected.filter(c=>c.section===S.letter);
+    showCard(`
+      <div class="bigLetter">${S.letter}</div>
+      <h1>${S.name}</h1>
+      <ul class="recap">${mine.map(c=>`<li><b>${c.title}</b> <span style="color:#A79A8C">${c.q}</span><br>${c.text.replace(/<\/?b>/g,"")}</li>`).join("")}</ul>
+      <button class="btn" id="back">Back</button>
+    `);
+    document.getElementById("back").onclick=()=>sectionComplete();
+  };
+}
+
+function sectionMenu(){
+  showCard(`
+    <span class="emoji">📚</span>
+    <h1>HAMLEYS sections</h1>
+    <p>Jump to any section — the order is yours to set.</p>
+    <div class="secList">
+      ${SECTIONS.map((s,i)=>`
+        <button class="secBtn ${doneSections.includes(i)?"doneSec":""}" data-i="${i}">
+          <span class="sq">${s.letter}</span>
+          <span><span class="nm">${s.name}</span>
+          <span class="st">${s.items.length} standards${doneSections.includes(i)?" · complete":""}</span></span>
+        </button>`).join("")}
+    </div>
+    <button class="btn ghost" id="close">Cancel</button>
+  `);
+  card.querySelectorAll(".secBtn").forEach(b=>{
+    b.onclick=()=>{ hideCard(); armAudio(); startSection(+b.dataset.i); };
+  });
+  document.getElementById("close").onclick=hideCard;
+}
+
+function finishScreen(){
+  SFX.finish();
+  const total=SECTIONS.reduce((a,s)=>a+s.items.length,0);
+  showCard(`
+    <span class="emoji">🏆</span>
+    <h1>All seven sections complete</h1>
+    <p>Every one of the <b>${total} standards</b> across H·A·M·L·E·Y·S uncovered.</p>
+    <button class="btn" id="review">Review every standard</button>
+    <button class="btn ghost" id="again">Start again</button>
+  `);
+  document.getElementById("review").onclick=()=>{
+    showCard(`
+      <span class="emoji">📋</span>
+      <h1>Every HAMLEYS standard</h1>
+      <ul class="recap">${SECTIONS.map(s=>
+        `<li style="list-style:none;margin-left:-20px"><b style="color:#E4002B">${s.letter} · ${s.name}</b></li>`+
+        s.items.map(t=>`<li><b>${t.title}</b> <span style="color:#A79A8C">${t.q}</span><br>${t.text.replace(/<\/?b>/g,"")}</li>`).join("")
+      ).join("")}</ul>
+      <button class="btn" id="back">Back</button>
+    `);
+    document.getElementById("back").onclick=finishScreen;
+  };
+  document.getElementById("again").onclick=()=>{
+    collected=[]; doneSections=[];
+    hideCard(); startSection(0);
+  };
+}
+
+/* ============================================================
+   8. BOOT
+   ============================================================ */
+buildSection(0);
+try{ if(localStorage.getItem(CONFIG.soundKey)==="0") AUDIO.on=false; }catch(e){}
+setSound(AUDIO.on);
+window.addEventListener("resize", ()=>{
+  const snap=tiles.map(t=>({label:t.label,done:t.done}));
+  const savedMatched=matchedHere;
+  buildSection(secIndex);
+  // restore what was already matched, so a rotation doesn't reset the room
+  tiles.forEach((t,k)=>{ /* order reshuffles on rebuild; re-mark by label */ });
+  const doneLabels=snap.filter(s=>s.done).map(s=>s.label);
+  tiles.forEach(t=>{
+    if(doneLabels.includes(t.label)){ t.done=true; t.el.classList.add("done"); }
+  });
+  matchedHere=savedMatched;
+  updateHead();
+});
+
+welcomeScreen();
+</script>
+</body>
+</html>
